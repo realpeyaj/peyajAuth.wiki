@@ -8,7 +8,7 @@ These permissions are assigned to **all players by default** so they can registe
 
 ### `/register <password> <confirm>`
 *   **Alias**: `/reg`
-*   **Description**: Creates a new user profile using a password or numeric PIN.
+*   **Description**: Creates a new user profile using a password.
 *   **Permission**: `peyajauth.register` (Default: `true`)
 
 ### `/login <password>`

@@ -80,7 +80,7 @@ if (api.isPremium(player)) {
 ```
 
 ### 3. `login(Player player)` / `forceLogin(Player player)`
-* **Description**: Force-authenticates a player, bypassing any password/PIN entry prompts and clearing their restrictions.
+* **Description**: Force-authenticates a player, bypassing any password entry prompts and clearing their restrictions.
 * **Return Type**: `void`
 * **Example**:
 ```java
@@ -88,7 +88,7 @@ api.login(player); // Player is now marked as authenticated
 ```
 
 ### 4. `logout(Player player)`
-* **Description**: De-authenticates an active player session and places them back into the restricted state (prompting for login/PIN).
+* **Description**: De-authenticates an active player session and places them back into the restricted state (prompting for login).
 * **Return Type**: `void`
 * **Example**:
 ```java
@@ -96,11 +96,11 @@ api.logout(player);
 ```
 
 ### 5. `register(Player player, String password)`
-* **Description**: Registers a new account for the player with the specified password/PIN, automatically logging them in.
+* **Description**: Registers a new account for the player with the specified password, automatically logging them in.
 * **Return Type**: `void`
 * **Example**:
 ```java
-api.register(player, "123456");
+api.register(player, "mySecurePassword123");
 ```
 
 ### 6. `unregister(Player player)`
@@ -122,10 +122,10 @@ You can listen to state changes by creating a standard Bukkit listener for peyaj
 | Event Class | Description |
 | :--- | :--- |
 | `PlayerAuthenticateEvent` | Fired when a player is successfully authenticated (logs in). |
-| `PlayerFailedLoginEvent` | Fired when a player inputs an incorrect password or PIN. |
+| `PlayerFailedLoginEvent` | Fired when a player inputs an incorrect password. |
 | `PlayerRegisterEvent` | Fired when a player registers a new account successfully. |
 | `PlayerLogoutEvent` | Fired when a player logs out of their session. |
-| `PlayerPasswordChangeEvent` | Fired when a player successfully changes their password/PIN. |
+| `PlayerPasswordChangeEvent` | Fired when a player successfully changes their password. |
 | `PlayerPremiumLoginEvent` | Fired when a premium Java/Bedrock player auto-authenticates. |
 
 ### Listener Example
