@@ -37,19 +37,6 @@ mysql:
 
 ---
 
-## Interactive PIN Pad GUI (`config.yml`)
-
-The GUI PIN Pad allows users to click concrete blocks in a custom chest interface to register or log in instead of typing passwords in chat.
-
-To configure the PIN pad:
-```yaml
-pin-pad:
-  enabled: true          # Toggle PIN pad GUI globally
-  required-length: 4     # Number of digits required (default: 4)
-```
-
----
-
 ## Captcha Gates (`config.yml`)
 
 Stop bots from filling your server using captchas on connection:
