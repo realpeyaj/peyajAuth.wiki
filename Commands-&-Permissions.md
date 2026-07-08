@@ -42,6 +42,19 @@ These permissions are restricted to **Server Operators (OPs) by default**.
 *   **Description**: Deletes a player profile from the database.
 *   **Permission**: `peyajauth.unregister` (Default: `op`)
 
+### `/auth premium <player>`
+*   **Description**: Changes a player's registration authentication mode to premium (online-mode UUID bypass).
+*   **Permission**: `peyajauth.force` (Default: `op`)
+
+### `/auth cracked <player>`
+*   **Description**: Changes a player's registration authentication mode to cracked (offline-mode password entry).
+*   **Permission**: `peyajauth.force` (Default: `op`)
+
 ### `/auth info <player>`
 *   **Description**: Displays metadata (UUID, registration date, IP address, and Premium mode status) for a player account.
 *   **Permission**: `peyajauth.info` (Default: `op`)
+
+### `/auth gui`
+*   **Description**: Opens the interactive, multi-page chest GUI for administrative management of all registered server accounts.
+*   **Permission**: `peyajauth.admin` (Default: `op`)
+
