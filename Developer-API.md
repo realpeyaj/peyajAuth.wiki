@@ -28,7 +28,7 @@ dependencies {
 <dependency>
     <groupId>me.peyaj</groupId>
     <artifactId>peyajauth</artifactId>
-    <version>1.2</version>
+    <version>1.3</version>
     <scope>system</scope>
     <systemPath>${project.basedir}/libs/peyajAuth.jar</systemPath>
 </dependency>
