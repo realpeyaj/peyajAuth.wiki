@@ -28,7 +28,7 @@ dependencies {
 <dependency>
     <groupId>me.peyaj</groupId>
     <artifactId>peyajauth</artifactId>
-    <version>1.4</version>
+    <version>1.5</version>
     <scope>system</scope>
     <systemPath>${project.basedir}/libs/peyajAuth.jar</systemPath>
 </dependency>
@@ -109,6 +109,16 @@ api.register(player, "mySecurePassword123");
 * **Example**:
 ```java
 api.unregister(player);
+```
+
+### 7. `isBedrockPlayer(Player player)`
+* **Description**: Checks if a player is connecting from Bedrock Edition (via Floodgate/Geyser).
+* **Return Type**: `boolean`
+* **Example**:
+```java
+if (api.isBedrockPlayer(player)) {
+    player.sendMessage("Welcome Bedrock Edition player!");
+}
 ```
 
 ---
