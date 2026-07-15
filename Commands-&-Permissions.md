@@ -24,6 +24,14 @@ These permissions are assigned to **all players by default** so they can registe
 *   **Description**: Modifies a player's credentials.
 *   **Permission**: `peyajauth.changepassword` (Default: `true`)
 
+### `/email <show|add|change|remove|confirm>`
+*   **Description**: Manage recovery email links. Dispatches confirmation codes for validation.
+*   **Permission**: `peyajauth.login` (Default: `true`)
+
+### `/2fa <setup|confirm|verify|disable>`
+*   **Description**: Google Authenticator (TOTP) two-factor authentication setup and verification.
+*   **Permission**: `peyajauth.login` (Default: `true`)
+
 ---
 
 ## Administrative Commands
@@ -56,5 +64,29 @@ These permissions are restricted to **Server Operators (OPs) by default**.
 
 ### `/auth gui`
 *   **Description**: Opens the interactive, multi-page chest GUI for administrative management of all registered server accounts.
+*   **Permission**: `peyajauth.admin` (Default: `op`)
+
+### `/auth setspawn`
+*   **Description**: Set the lobby spawn location to your current position.
+*   **Permission**: `peyajauth.admin` (Default: `op`)
+
+### `/auth spawn`
+*   **Description**: Teleport directly to the authentication lobby spawn.
+*   **Permission**: `peyajauth.admin` (Default: `op`)
+
+### `/auth help`
+*   **Description**: Displays the administrative commands help menu.
+*   **Permission**: `peyajauth.admin` (Default: `op`)
+
+### `/auth migrate`
+*   **Description**: Verify and apply future database schema migrations/upgrades.
+*   **Permission**: `peyajauth.migrate` (Default: `op`)
+
+### `/auth import`
+*   **Description**: Import database records from legacy auth plugins (coming soon).
+*   **Permission**: `peyajauth.migrate` (Default: `op`)
+
+### `/auth 2fa disable <player>`
+*   **Description**: Force disable 2FA security for a target player.
 *   **Permission**: `peyajauth.admin` (Default: `op`)
 

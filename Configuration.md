@@ -60,4 +60,43 @@ security:
   brute-force:
     max-attempts: 5
     lockout-duration-minutes: 15
+
+---
+
+## Dynamic Timeout Settings (`config.yml`)
+
+Configure separate timeouts for logins and registrations:
+
+```yaml
+restrictions:
+  # Timeout in seconds for registered players to log in
+  login-timeout: 30
+  
+  # Timeout in seconds for new players to register an account
+  register-timeout: 60
+  
+  # Hide unauthenticated players' inventory contents client-side via PacketEvents
+  hide-inventory: true
+```
+
+---
+
+## Two-Factor (2FA) & SMTP Recovery Configuration (`config.yml`)
+
+Set up Google Authenticator 2FA and SMTP details to link recovery emails:
+
+```yaml
+email:
+  # Enable SMTP recovery email linking and code verification
+  enabled: false
+  
+  # SMTP configuration
+  host: smtp.gmail.com
+  port: 587
+  username: your-email@gmail.com
+  password: your-app-password
+  from-address: no-reply@yourserver.com
+  ssl-enabled: false
+  starttls-enabled: true
+```
 ```
