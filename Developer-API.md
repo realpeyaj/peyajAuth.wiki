@@ -8,45 +8,61 @@ peyajAuth provides a clean, decoupled public API for both **Spigot/Paper** backe
 
 ## 1. Adding peyajAuth API to Your Project
 
-peyajAuth provides a lightweight API jar (**`peyajAuth-API-1.6.9.jar`**, ~8 KB) containing only public interfaces and event classes. You do **not** need to bundle any private backend implementation or dependencies.
+The peyajAuth API contains strictly public interfaces and event classes. It contains no internal server logic or dependencies.
 
-Place `peyajAuth-API-1.6.9.jar` into your project's `libs/` folder.
+### Option A: Via JitPack (Recommended)
 
-### Gradle Kotlin DSL (`build.gradle.kts`):
+#### Gradle Kotlin DSL (`build.gradle.kts`):
 ```kotlin
 repositories {
-    flatDir {
-        dirs("libs")
-    }
+    mavenCentral()
+    maven("https://jitpack.io")
 }
 
+dependencies {
+    compileOnly("com.github.realpeyaj:peyajauth-api:1.6.9")
+}
+```
+
+#### Gradle Groovy DSL (`build.gradle`):
+```groovy
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    compileOnly 'com.github.realpeyaj:peyajauth-api:1.6.9'
+}
+```
+
+#### Maven (`pom.xml`):
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependencies>
+    <dependency>
+        <groupId>com.github.realpeyaj</groupId>
+        <artifactId>peyajauth-api</artifactId>
+        <version>1.6.9</version>
+        <scope>provided</scope>
+    </dependency>
+</dependencies>
+```
+
+### Option B: Via Local JAR
+
+Download `peyajAuth-API-1.6.9.jar` and place it into your project's `libs/` folder:
+
+```kotlin
 dependencies {
     compileOnly(files("libs/peyajAuth-API-1.6.9.jar"))
 }
-```
-
-### Gradle Groovy DSL (`build.gradle`):
-```groovy
-repositories {
-    flatDir {
-        dirs 'libs'
-    }
-}
-
-dependencies {
-    compileOnly files('libs/peyajAuth-API-1.6.9.jar')
-}
-```
-
-### Maven (`pom.xml`):
-```xml
-<dependency>
-    <groupId>me.peyaj</groupId>
-    <artifactId>peyajauth-api</artifactId>
-    <version>1.6.9</version>
-    <scope>system</scope>
-    <systemPath>${project.basedir}/libs/peyajAuth-API-1.6.9.jar</systemPath>
-</dependency>
 ```
 
 ---
