@@ -1,20 +1,25 @@
-# Welcome to the peyajAuth Wiki!
+# Welcome to the peyajAuth Wiki
 
-peyajAuth is a high-performance, secure, and modern hybrid authentication solution for Spigot & Paper Minecraft servers (1.21+ & 26.2+). It bridges the gap between premium Java accounts, cracked clients, and Bedrock users while maintaining top-notch server security.
+peyajAuth is a simple, fast, and secure login plugin for Minecraft servers (Paper 1.21.X - 26.X) and Velocity proxy networks. It allows players who purchased the official game to join automatically without typing passwords, while keeping free/cracked accounts safe with passwords.
 
-Use the navigation below or the sidebar to explore the documentation:
+---
 
-## Navigation
+## Quick Navigation
 
-*   [Installation & Setup](Configuration.md): How to install the plugin and configure SQLite/MySQL databases and captchas.
-*   [Commands & Permissions](Commands-&-Permissions.md): A comprehensive list of all plugin commands and permission nodes.
-*   [Developer API](Developer-API.md): Guide on how to compile against and integrate with the peyajAuth API.
+*   [Setup & Configuration](Configuration.md): How to install the plugin on single servers or Velocity networks and adjust your settings.
+*   [Commands & Permissions](Commands-&-Permissions.md): A complete list of player and admin commands and permissions.
+*   [Developer API](Developer-API.md): Information for developers looking to hook into peyajAuth from other plugins.
 
-## Core Security Features
+---
 
-1.  **Zero-Trust Premium Auto-Login**: Automatically authenticates official Mojang accounts securely without requiring passwords.
-2.  **Floodgate Compatibility**: Native Bedrock auto-bypass so console/mobile players don't have to enter login details.
-3.  **Anti-Bot Captcha Gates**: Block entry from join-bots using Chat or Inventory captchas on connection.
-4.  **Google Authenticator Two-Factor (2FA)**: Secure accounts with verification codes from Authy or Google Authenticator.
-5.  **Recovery Emails**: Link and verify recovery emails asynchronously via SMTP verification codes.
-6.  **Dynamic Timeouts & Inventory Hiding**: Configure separate timeouts for logins/registrations, and hide player inventories pre-login via PacketEvents.
+## What Makes peyajAuth Special?
+
+1.  **Automatic Login for Paid Accounts**: Official Minecraft players can jump right in and play without remembering or typing passwords.
+2.  **Password Security for Free Accounts**: Players using offline launchers can easily register and protect their accounts with `/register` and `/login`.
+3.  **Built-in Waiting Room on Velocity**: Proxy networks automatically get a lightweight virtual waiting room for logging in. No extra lobby server is needed.
+4.  **Bedrock and Mobile Ready**: Full support for players joining from phones, consoles, and Bedrock Edition via Floodgate or Geyser.
+5.  **Extra Account Protection (2FA)**: Support for Google Authenticator so staff and players can keep their accounts extra safe.
+6.  **Email Account Recovery**: Players who forget their passwords can reset them using their email address.
+7.  **Bot & Spammer Defense**: Built-in simple captchas and join limits to protect your server from spam bots.
+8.  **Lag-Free Performance**: Designed to run smoothly in the background without causing lag spikes or freezing your server.
+9.  **Easy AuthMe Switch**: Moving from AuthMe? You can bring all your existing player accounts over with one command.

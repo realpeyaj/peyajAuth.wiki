@@ -1,14 +1,16 @@
-# Developer API Integration Guide
+# Developer API Guide
 
-This guide explains how to compile against and integrate with the **peyajAuth** API and custom events.
+Welcome to the **peyajAuth Developer API** documentation. 
 
-Since peyajAuth is obfuscated for security, we explicitly protect the API package and event classes from name scrambling. You can compile your custom plugins against it by using your compiled `peyajAuth.jar` as a local project dependency.
+peyajAuth provides a clean, decoupled public API for both **Spigot/Paper** backend servers and **Velocity** proxy networks. It allows external plugins (such as Discord bridges, spawn managers, minigame lobbies, web portals, and custom authentication companions) to query player authentication status, hook into login/register events, and trigger programmatic logins.
 
 ---
 
-## Step 1: Add the Dependency
+## 1. Adding peyajAuth API to Your Project
 
-Place the `peyajAuth.jar` into your project's `libs` directory and configure your build tool:
+peyajAuth provides a lightweight API jar (**`peyajAuth-API-1.6.9.jar`**, ~8 KB) containing only public interfaces and event classes. You do **not** need to bundle any private backend implementation or dependencies.
+
+Place `peyajAuth-API-1.6.9.jar` into your project's `libs/` folder.
 
 ### Gradle Kotlin DSL (`build.gradle.kts`):
 ```kotlin
@@ -19,7 +21,20 @@ repositories {
 }
 
 dependencies {
-    compileOnly(files("libs/peyajAuth.jar"))
+    compileOnly(files("libs/peyajAuth-API-1.6.9.jar"))
+}
+```
+
+### Gradle Groovy DSL (`build.gradle`):
+```groovy
+repositories {
+    flatDir {
+        dirs 'libs'
+    }
+}
+
+dependencies {
+    compileOnly files('libs/peyajAuth-API-1.6.9.jar')
 }
 ```
 
@@ -27,148 +42,204 @@ dependencies {
 ```xml
 <dependency>
     <groupId>me.peyaj</groupId>
-    <artifactId>peyajauth</artifactId>
-    <version>1.6.1</version>
+    <artifactId>peyajauth-api</artifactId>
+    <version>1.6.9</version>
     <scope>system</scope>
-    <systemPath>${project.basedir}/libs/peyajAuth.jar</systemPath>
+    <systemPath>${project.basedir}/libs/peyajAuth-API-1.6.9.jar</systemPath>
 </dependency>
 ```
 
 ---
 
-## Step 2: Declare Dependency in `plugin.yml`
+## 2. Declaring Plugin Dependencies
 
-To ensure your plugin loads after peyajAuth, add the following to your `plugin.yml`:
+### For Paper/Spigot (`plugin.yml`):
+Ensure your plugin loads after peyajAuth:
 ```yaml
 depend: [peyajAuth]
+# Or use 'softdepend' if peyajAuth is optional:
+# softdepend: [peyajAuth]
+```
+
+### For Velocity (`velocity-plugin.json` or `@Plugin` annotation):
+```java
+@Plugin(
+    id = "myplugin",
+    name = "MyPlugin",
+    version = "1.0.0",
+    dependencies = {
+        @Dependency(id = "peyajauth", optional = true)
+    }
+)
 ```
 
 ---
 
-## Step 3: Accessing the API
+## 3. Paper API Guide
 
-All interactions are coordinated through the `PeyajAuthAPI` interface. You can fetch the singleton provider instance at runtime using:
+### Obtaining the API Instance
+You can retrieve the `PeyajAuthAPI` singleton through any of the following methods:
 
 ```java
 import me.peyaj.peyajauth.api.PeyajAuthAPI;
+import me.peyaj.peyajauth.api.PeyajAuthProvider;
+import org.bukkit.Bukkit;
 
+// Method 1: Direct Singleton (Recommended)
 PeyajAuthAPI api = PeyajAuthAPI.getInstance();
+
+// Method 2: Static Provider
+PeyajAuthAPI api = PeyajAuthProvider.get();
+
+// Method 3: Bukkit ServicesManager
+PeyajAuthAPI api = Bukkit.getServicesManager().load(PeyajAuthAPI.class);
 ```
 
----
+### API Methods
 
-## API Methods Reference
+| Method | Return Type | Description |
+| :--- | :--- | :--- |
+| `isAuthenticated(Player player)` | `boolean` | Returns `true` if the player has entered their password or auto-logged in. |
+| `isPremium(Player player)` | `boolean` | Returns `true` if the player was verified via official Mojang online-mode. |
+| `isBedrockPlayer(Player player)` | `boolean` | Returns `true` if the player joined via Floodgate or Geyser Bedrock. |
+| `login(Player player)` | `void` | Marks the player as authenticated and removes all lobby restrictions. |
+| `forceLogin(Player player)` | `void` | Alias for `login(player)` (auto-login bypass). |
+| `logout(Player player)` | `void` | De-authenticates an active session and applies lobby freeze/restrictions. |
+| `register(Player player, String password)` | `void` | Registers an account with the given password and logs them in. |
+| `unregister(Player player)` | `void` | Deletes the player's account from the database and logs them out. |
 
-### 1. `isAuthenticated(Player player)`
-* **Description**: Checks if a player has successfully completed the login/registration process.
-* **Return Type**: `boolean`
-* **Example**:
+### Paper Usage Example:
 ```java
-if (!api.isAuthenticated(player)) {
-    player.sendMessage("You must log in first!");
-}
-```
+import me.peyaj.peyajauth.api.PeyajAuthAPI;
+import org.bukkit.entity.Player;
 
-### 2. `isPremium(Player player)`
-* **Description**: Checks if the player has been authenticated as a verified premium Mojang/Xbox Live account (Java premium auto-login or Bedrock Floodgate bypass).
-* **Return Type**: `boolean`
-* **Example**:
-```java
-if (api.isPremium(player)) {
-    player.sendMessage("Welcome verified premium player!");
-}
-```
+public class AuthHook {
+    private final PeyajAuthAPI api = PeyajAuthAPI.getInstance();
 
-### 3. `login(Player player)` / `forceLogin(Player player)`
-* **Description**: Force-authenticates a player, bypassing any password entry prompts and clearing their restrictions.
-* **Return Type**: `void`
-* **Example**:
-```java
-api.login(player); // Player is now marked as authenticated
-```
+    public void checkPlayer(Player player) {
+        if (!api.isAuthenticated(player)) {
+            player.sendMessage("You must log in first!");
+            return;
+        }
 
-### 4. `logout(Player player)`
-* **Description**: De-authenticates an active player session and places them back into the restricted state (prompting for login).
-* **Return Type**: `void`
-* **Example**:
-```java
-api.logout(player);
-```
-
-### 5. `register(Player player, String password)`
-* **Description**: Registers a new account for the player with the specified password, automatically logging them in.
-* **Return Type**: `void`
-* **Example**:
-```java
-api.register(player, "mySecurePassword123");
-```
-
-### 6. `unregister(Player player)`
-* **Description**: Deletes the player's registration account from the database and logs them out.
-* **Return Type**: `void`
-* **Example**:
-```java
-api.unregister(player);
-```
-
-### 7. `isBedrockPlayer(Player player)`
-* **Description**: Checks if a player is connecting from Bedrock Edition (via Floodgate/Geyser).
-* **Return Type**: `boolean`
-* **Example**:
-```java
-if (api.isBedrockPlayer(player)) {
-    player.sendMessage("Welcome Bedrock Edition player!");
+        if (api.isPremium(player)) {
+            player.sendMessage("Welcome verified Java Premium player!");
+        } else if (api.isBedrockPlayer(player)) {
+            player.sendMessage("Welcome Bedrock Edition player!");
+        }
+    }
 }
 ```
 
 ---
 
-## Custom Events Reference
+## 4. Paper Custom Events
 
-You can listen to state changes by creating a standard Bukkit listener for peyajAuth's custom events. All custom events inherit from `org.bukkit.event.player.PlayerEvent`.
+peyajAuth fires standard Bukkit events when players authenticate, register, or change credentials. All events inherit from `org.bukkit.event.player.PlayerEvent`.
 
-### List of Custom Events
+### Available Events
 
-| Event Class | Description |
+| Event Class | When It Fires |
 | :--- | :--- |
-| `PlayerAuthenticateEvent` | Fired when a player is successfully authenticated (logs in). |
-| `PlayerFailedLoginEvent` | Fired when a player inputs an incorrect password. |
-| `PlayerRegisterEvent` | Fired when a player registers a new account successfully. |
-| `PlayerLogoutEvent` | Fired when a player logs out of their session. |
-| `PlayerPasswordChangeEvent` | Fired when a player successfully changes their password. |
-| `PlayerPremiumLoginEvent` | Fired when a premium Java/Bedrock player auto-authenticates. |
+| `PlayerAuthenticateEvent` | Fired when a player completes login or bypasses via session/premium. |
+| `PlayerRegisterEvent` | Fired when a new player successfully creates an account password. |
+| `PlayerLogoutEvent` | Fired when a player executes `/logout` or is de-authenticated. |
+| `PlayerFailedLoginEvent` | Fired when a player inputs an incorrect password or fails captcha. |
+| `PlayerPasswordChangeEvent` | Fired when a player successfully changes their account password. |
+| `PlayerPremiumLoginEvent` | Fired when an official Mojang paid account auto-authenticates. |
 
-### Listener Example
-
-Here is a full example of a custom Bukkit listener implementing the events:
-
+### Event Listener Example:
 ```java
 import me.peyaj.peyajauth.event.PlayerAuthenticateEvent;
-import me.peyaj.peyajauth.event.PlayerFailedLoginEvent;
 import me.peyaj.peyajauth.event.PlayerRegisterEvent;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
+import me.peyaj.peyajauth.event.PlayerFailedLoginEvent;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 
-public class AuthListener implements Listener {
+public class MyAuthListener implements Listener {
 
     @EventHandler
-    public void onPlayerLogin(PlayerAuthenticateEvent event) {
-        Player player = event.getPlayer();
-        Bukkit.getLogger().info(player.getName() + " has completed login!");
+    public void onLogin(PlayerAuthenticateEvent event) {
+        event.getPlayer().sendMessage("§aWelcome back! Enjoy your stay.");
     }
 
     @EventHandler
-    public void onPlayerFailed(PlayerFailedLoginEvent event) {
-        Player player = event.getPlayer();
-        Bukkit.getLogger().warning(player.getName() + " failed a login attempt!");
+    public void onRegister(PlayerRegisterEvent event) {
+        event.getPlayer().sendMessage("§eThank you for registering on our server!");
     }
 
     @EventHandler
-    public void onPlayerRegister(PlayerRegisterEvent event) {
-        Player player = event.getPlayer();
-        player.sendMessage("Thank you for registering on our server!");
+    public void onFailedLogin(PlayerFailedLoginEvent event) {
+        // Can be used for custom alerts, Discord webhooks, or analytics
+    }
+}
+```
+
+---
+
+## 5. Velocity Proxy API Guide
+
+When running on a Velocity proxy network, authentication happens at the proxy level. Other Velocity plugins can query `PeyajAuthVelocityAPI` from Velocity's `ServicesManager`.
+
+### Obtaining the Velocity API Instance
+
+```java
+import com.velocitypowered.api.proxy.ProxyServer;
+import me.peyaj.peyajauth.api.PeyajAuthVelocityAPI;
+import com.google.inject.Inject;
+
+public class VelocityHook {
+    private final PeyajAuthVelocityAPI api;
+
+    @Inject
+    public VelocityHook(ProxyServer server) {
+        this.api = server.getServicesManager()
+            .query(PeyajAuthVelocityAPI.class)
+            .orElseThrow(() -> new IllegalStateException("peyajAuth is not installed on this proxy!"))
+            .getProvider();
+    }
+}
+```
+
+### Velocity API Methods
+
+| Method | Return Type | Description |
+| :--- | :--- | :--- |
+| `isAuthenticated(UUID uuid)` | `boolean` | Checks if a player UUID is authenticated on the proxy. |
+| `getAuthenticatedPlayers()` | `Set<UUID>` | Returns an unmodifiable set of all currently authenticated player UUIDs. |
+| `forceAuthenticate(Player player)` | `void` | Marks a player as authenticated and redirects them to the target server. |
+| `forceDeauthenticate(Player player)` | `void` | De-authenticates a player and cancels their proxy session. |
+| `isRegistered(String username)` | `CompletableFuture<Boolean>` | Asynchronously checks if a username exists in the auth database. |
+| `isLimboEnabled()` | `boolean` | Checks if the embedded virtual Limbo lobby is active. |
+
+---
+
+## 6. Velocity Custom Events
+
+On Velocity proxy networks, peyajAuth fires events via Velocity's `EventManager` (`@Subscribe`):
+
+| Event Class | When It Fires |
+| :--- | :--- |
+| `VelocityPlayerAuthenticateEvent` | Fired when a proxy player successfully logs in or auto-authenticates. |
+| `VelocityPlayerRegisterEvent` | Fired when a proxy player creates a new account password. |
+| `VelocityPlayerLogoutEvent` | Fired when a proxy player logs out or is de-authenticated. |
+
+### Velocity Listener Example:
+```java
+import com.velocitypowered.api.event.Subscribe;
+import me.peyaj.peyajauth.api.event.VelocityPlayerAuthenticateEvent;
+import me.peyaj.peyajauth.api.event.VelocityPlayerLogoutEvent;
+
+public class VelocityAuthListener {
+
+    @Subscribe
+    public void onProxyLogin(VelocityPlayerAuthenticateEvent event) {
+        System.out.println("Player " + event.getPlayer().getUsername() + " authenticated on proxy!");
+    }
+
+    @Subscribe
+    public void onProxyLogout(VelocityPlayerLogoutEvent event) {
+        System.out.println("Player " + event.getPlayer().getUsername() + " logged out.");
     }
 }
 ```

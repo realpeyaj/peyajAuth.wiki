@@ -1,22 +1,34 @@
-# Configuration & Setup Guide
+# Setup & Configuration Guide
 
-This page explains how to install peyajAuth and customize its various security, database, and gameplay settings.
-
-## Installation
-
-1. Download the latest compiled `peyajAuth.jar` from the Releases section.
-2. Put the `.jar` file into your server's `plugins/` directory.
-3. Start the server to generate default configuration files under `/plugins/peyajAuth/`.
-4. Open the configuration files in a text editor, edit your settings, and reload using `/auth reload`.
+This guide walks you through setting up peyajAuth on your server or network and customizing its settings.
 
 ---
 
-## Database Configuration (`database.yml`)
+## Installation
 
-peyajAuth supports local **SQLite** (default) or external **MySQL/MariaDB** database engines. To configure database settings, edit the `/plugins/peyajAuth/database.yml` file:
+### For a Single Server (Paper / Spigot)
+1. Download `peyajAuth-Paper-1.6.9.jar`.
+2. Place the file inside your server's `plugins/` folder.
+3. Make sure `online-mode` is set to `false` in your `server.properties` (the plugin will safely handle checking paid accounts).
+4. Restart your server to generate the configuration files inside `plugins/peyajAuth/`.
+
+### For a Proxy Network (Velocity)
+1. Download `peyajAuth-Velocity-1.6.9.jar`.
+2. Place the file inside your Velocity proxy `plugins/` folder.
+3. Make sure `online-mode = false` is set in your `velocity.toml`.
+4. Restart your Velocity proxy.
+5. That's it! Velocity will handle player logins and provide the built-in waiting room automatically.
+6. *(Optional)* If you want to connect multiple backend servers to a single shared database (like MySQL or MariaDB), configure `database.yml` on Velocity and on any backend Paper servers where you want stats synced.
+
+---
+
+## Database Settings (`database.yml`)
+
+peyajAuth works out of the box with **SQLite** (a local file that requires zero setup). If you want to connect multiple servers together, you can switch to **MySQL** or **MariaDB**.
 
 ```yaml
-type: SQLITE # Options: SQLITE, MYSQL, MARIADB
+# Options: SQLITE, MYSQL, MARIADB
+type: SQLITE
 
 sqlite:
   file-name: auth.db
@@ -27,70 +39,71 @@ mysql:
   database: minecraft
   username: root
   password: ""
-  pool-settings:
-    maximum-pool-size: 10
-    minimum-idle: 2
-    connection-timeout: 30000
-    idle-timeout: 600000
-    max-lifetime: 1800000
 ```
 
 ---
 
-## Captcha Gates (`config.yml`)
+## Anti-Bot Captcha (`config.yml`)
 
-Stop bots from filling your server using captchas on connection:
+To stop automated bots from spamming your server with registrations, you can turn on the anti-bot test:
 
 ```yaml
 captcha:
-  enabled: true          # Enable or disable captcha gates on join
-  mode: gui             # Verification modes: 'gui' (item click challenge) or 'chat' (verification code)
+  # Turn the anti-bot test on or off
+  enabled: true
+  # Verification style: 'gui' (click an item in a chest) or 'chat' (type a code in chat)
+  mode: gui
 ```
 
 ---
 
-## Account Security Tweak (`config.yml`)
+## Account Limits & Lockouts (`config.yml`)
+
+Prevent players from creating too many accounts or trying to guess passwords:
 
 ```yaml
 security:
-  # Limit registrations per IP address
+  # Maximum number of accounts that can register from the same internet connection
   max-accounts-per-ip: 2
   
-  # Lock accounts after repeated password failures
+  # Protect against password guessing
   brute-force:
+    # How many wrong password tries before an account is locked
     max-attempts: 5
+    # How many minutes the account stays locked
     lockout-duration-minutes: 15
+```
 
 ---
 
-## Dynamic Timeout Settings (`config.yml`)
+## Login & Register Timers (`config.yml`)
 
-Configure separate timeouts for logins and registrations:
+Give players enough time to type their password before they are disconnected:
 
 ```yaml
 restrictions:
-  # Timeout in seconds for registered players to log in
+  # Seconds a registered player has to log in
   login-timeout: 30
   
-  # Timeout in seconds for new players to register an account
+  # Seconds a new player has to create their password
   register-timeout: 60
   
-  # Hide unauthenticated players' inventory contents client-side via PacketEvents
+  # Keep player inventories hidden until they log in
   hide-inventory: true
 ```
 
 ---
 
-## Two-Factor (2FA) & SMTP Recovery Configuration (`config.yml`)
+## Email Password Recovery (`config.yml`)
 
-Set up Google Authenticator 2FA and SMTP details to link recovery emails:
+Allow players to link their email address so they can reset their password if they ever forget it:
 
 ```yaml
 email:
-  # Enable SMTP recovery email linking and code verification
+  # Turn email recovery on or off
   enabled: false
   
-  # SMTP configuration
+  # Email sending settings (SMTP)
   host: smtp.gmail.com
   port: 587
   username: your-email@gmail.com
@@ -98,5 +111,4 @@ email:
   from-address: no-reply@yourserver.com
   ssl-enabled: false
   starttls-enabled: true
-```
 ```
