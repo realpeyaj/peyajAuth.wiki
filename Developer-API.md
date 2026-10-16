@@ -20,7 +20,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.realpeyaj:peyajauth-api:1.6.9")
+    compileOnly("com.github.realpeyaj:peyajauth-api:1.7.1")
 }
 ```
 
@@ -32,7 +32,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly 'com.github.realpeyaj:peyajauth-api:1.6.9'
+    compileOnly 'com.github.realpeyaj:peyajauth-api:1.7.1'
 }
 ```
 
@@ -49,7 +49,7 @@ dependencies {
     <dependency>
         <groupId>com.github.realpeyaj</groupId>
         <artifactId>peyajauth-api</artifactId>
-        <version>1.6.9</version>
+        <version>1.7.1</version>
         <scope>provided</scope>
     </dependency>
 </dependencies>
@@ -57,11 +57,11 @@ dependencies {
 
 ### Option B: Via Local JAR
 
-Download `peyajAuth-API-1.6.9.jar` and place it into your project's `libs/` folder:
+Download `peyajAuth-API-1.7.1.jar` and place it into your project's `libs/` folder:
 
 ```kotlin
 dependencies {
-    compileOnly(files("libs/peyajAuth-API-1.6.9.jar"))
+    compileOnly(files("libs/peyajAuth-API-1.7.1.jar"))
 }
 ```
 

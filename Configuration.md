@@ -7,13 +7,13 @@ This guide walks you through setting up peyajAuth on your server or network and 
 ## Installation
 
 ### For a Single Server (Paper / Spigot)
-1. Download `peyajAuth-Paper-1.6.9.jar`.
+1. Download `peyajAuth-Paper-1.7.1.jar`.
 2. Place the file inside your server's `plugins/` folder.
 3. Make sure `online-mode` is set to `false` in your `server.properties` (the plugin will safely handle checking paid accounts).
 4. Restart your server to generate the configuration files inside `plugins/peyajAuth/`.
 
 ### For a Proxy Network (Velocity)
-1. Download `peyajAuth-Velocity-1.6.9.jar`.
+1. Download `peyajAuth-Velocity-1.7.1.jar`.
 2. Place the file inside your Velocity proxy `plugins/` folder.
 3. Make sure `online-mode = false` is set in your `velocity.toml`.
 4. Restart your Velocity proxy.
