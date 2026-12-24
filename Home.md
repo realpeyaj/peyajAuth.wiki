@@ -1,25 +1,33 @@
-# Welcome to the peyajAuth Wiki
+# peyajAuth Wiki
 
-peyajAuth is a simple, fast, and secure login plugin for Minecraft servers (Paper 1.21.X - 26.X) and Velocity proxy networks. It allows players who purchased the official game to join automatically without typing passwords, while keeping free/cracked accounts safe with passwords.
-
----
-
-## Quick Navigation
-
-*   [Setup & Configuration](Configuration.md): How to install the plugin on single servers or Velocity networks and adjust your settings.
-*   [Commands & Permissions](Commands-&-Permissions.md): A complete list of player and admin commands and permissions.
-*   [Developer API](Developer-API.md): Information for developers looking to hook into peyajAuth from other plugins.
+**peyajAuth** is a lightweight, secure hybrid authentication plugin for Minecraft `1.21–26.4` servers (**Paper**, **Folia**, **Canvas**) and **Velocity** proxy networks (Java 21+). Official Mojang and Floodgate Bedrock accounts authenticate automatically with zero passwords, while offline/cracked accounts are protected behind password hashing and pre-login restrictions.
 
 ---
 
-## What Makes peyajAuth Special?
+## Pages
 
-1.  **Automatic Login for Paid Accounts**: Official Minecraft players can jump right in and play without remembering or typing passwords.
-2.  **Password Security for Free Accounts**: Players using offline launchers can easily register and protect their accounts with `/register` and `/login`.
-3.  **Built-in Waiting Room on Velocity**: Proxy networks automatically get a lightweight virtual waiting room for logging in. No extra lobby server is needed.
-4.  **Bedrock and Mobile Ready**: Full support for players joining from phones, consoles, and Bedrock Edition via Floodgate or Geyser.
-5.  **Extra Account Protection (2FA)**: Support for Google Authenticator so staff and players can keep their accounts extra safe.
-6.  **Email Account Recovery**: Players who forget their passwords can reset them using their email address.
-7.  **Bot & Spammer Defense**: Built-in simple captchas and join limits to protect your server from spam bots.
-8.  **Lag-Free Performance**: Designed to run smoothly in the background without causing lag spikes or freezing your server.
-9.  **Easy AuthMe Switch**: Moving from AuthMe? You can bring all your existing player accounts over with one command.
+- [Setup & Configuration](Configuration) — Installation for Paper/Folia and Velocity, database setup, security options, Discord webhooks, and PlaceholderAPI tags.
+- [Commands & Permissions](Commands-&-Permissions) — Complete list of player and admin commands, aliases, and permission nodes.
+- [Developer API](Developer-API) — Hooking into peyajAuth on Paper or Velocity via Gradle/Maven, API methods, and custom events.
+
+---
+
+## How Connections Work
+
+| Account Type | Verification | Flow |
+| :--- | :--- | :--- |
+| **Premium Java** | Mojang Netty handshake (`1.21–26.4`, X25519 + RSA) | Auto-logged in immediately, no password or limbo |
+| **Bedrock (Floodgate)** | Floodgate / Geyser UUID detection | Auto-login bypass when enabled, no limbo |
+| **Cracked / Offline** | Password hashing (`SHA-256`, `Argon2`, `BCrypt`) + optional 2FA & captcha | Restricted at spawn (or isolated in Velocity's embedded NanoLimbo) until verified |
+
+---
+
+## Key Capabilities
+
+- **Hybrid Auto-Login** — Native Mojang encryption verification and Floodgate Bedrock auto-bypass with zero external auth servers.
+- **Embedded Velocity Limbo** — Built-in NanoLimbo virtual void world isolates unauthenticated cracked logins on Velocity with zero extra servers to host.
+- **Account Security** — Configurable SHA-256, Argon2id, or BCrypt hashing, TOTP 2FA (Google Authenticator / Authy with QR maps), SMTP email recovery, `/setpassword` for web portals, and two-step `/unregister` confirmation.
+- **Native Dialog UI** — Minecraft `1.21.6+` native modal login and registration screens with automatic chat fallback on older clients.
+- **Anti-Bot & Session Control** — Chat/GUI captchas, brute-force IP lockouts, duplicate-login protection, IP account limits, and session resumption.
+- **Flexible Storage & Migration** — Zero-setup SQLite (with automated GZIP backups) or HikariCP-pooled MySQL/MariaDB, one-command AuthMe import (`/auth import`), and automatic offline/online playerdata, EssentialsX, and LuckPerms migration.
+- **Folia & Ecosystem Ready** — Region-safe Folia/Canvas scheduling, ViaVersion support, in-game Admin GUI, Discord webhooks, PlaceholderAPI expansion, and Java Developer API.

@@ -1,114 +1,184 @@
 # Setup & Configuration Guide
 
-This guide walks you through setting up peyajAuth on your server or network and customizing its settings.
+Setup instructions and key configuration options for Paper/Folia (`1.21–26.4`) and Velocity networks.
 
 ---
 
 ## Installation
 
-### For a Single Server (Paper / Spigot)
-1. Download `peyajAuth-Paper-1.7.1.jar`.
-2. Place the file inside your server's `plugins/` folder.
-3. Make sure `online-mode` is set to `false` in your `server.properties` (the plugin will safely handle checking paid accounts).
-4. Restart your server to generate the configuration files inside `plugins/peyajAuth/`.
+### Paper / Folia / Canvas
+1. Download `peyajAuth-Paper-1.9.2-hotfix.jar` from [Modrinth](https://modrinth.com/plugin/peyajauth).
+2. Place it in your server's `plugins/` folder.
+3. Set `online-mode=false` in `server.properties` (peyajAuth handles Mojang verification for premium players natively).
+4. Restart your server and run `/auth status` to confirm startup.
 
-### For a Proxy Network (Velocity)
-1. Download `peyajAuth-Velocity-1.7.1.jar`.
-2. Place the file inside your Velocity proxy `plugins/` folder.
-3. Make sure `online-mode = false` is set in your `velocity.toml`.
-4. Restart your Velocity proxy.
-5. That's it! Velocity will handle player logins and provide the built-in waiting room automatically.
-6. *(Optional)* If you want to connect multiple backend servers to a single shared database (like MySQL or MariaDB), configure `database.yml` on Velocity and on any backend Paper servers where you want stats synced.
+### Velocity Proxy
+1. Download `peyajAuth-Velocity-1.9.2-hotfix.jar` from [Modrinth](https://modrinth.com/plugin/peyajauth).
+2. Place it in your Velocity proxy's `plugins/` folder.
+3. Set `online-mode = false` in `velocity.toml`.
+4. Restart Velocity. Verified Premium Java and Floodgate Bedrock players route straight to your lobby, while cracked players authenticate inside the built-in NanoLimbo void automatically.
+5. *(Optional)* To share accounts across multiple proxies or backend servers, switch `database.yml` to `mysql` or `mariadb` and configure a shared `bridge.secret` in `config.yml`.
 
 ---
 
-## Database Settings (`database.yml`)
+## Database (`database.yml`)
 
-peyajAuth works out of the box with **SQLite** (a local file that requires zero setup). If you want to connect multiple servers together, you can switch to **MySQL** or **MariaDB**.
+SQLite works out of the box with zero configuration. Switch to `mysql` or `mariadb` for multi-server networks.
 
 ```yaml
-# Options: SQLITE, MYSQL, MARIADB
-type: SQLITE
+# Available storage types: 'sqlite', 'mysql', 'mariadb'
+type: sqlite
 
-sqlite:
-  file-name: auth.db
+pool:
+  max-size: 10
+  min-idle: 2
+  idle-timeout-ms: 600000
+  max-lifetime-ms: 1800000
+  connection-timeout-ms: 30000
 
 mysql:
   host: localhost
   port: 3306
-  database: minecraft
+  database: peyajauth
   username: root
   password: ""
+  use-ssl: false
+
+sqlite:
+  file: "auth.db"
 ```
 
 ---
 
-## Anti-Bot Captcha (`config.yml`)
-
-To stop automated bots from spamming your server with registrations, you can turn on the anti-bot test:
+## Premium, Bedrock & Migration (`premium.yml`)
 
 ```yaml
-captcha:
-  # Turn the anti-bot test on or off
+# 'auto' detects proxy forwarding; falls back to standalone Netty handshake
+mode: auto
+
+cache:
+  expiration: 24h
+
+mojang-outage:
+  # 'kick' (default) or 'crack' (allow password fallback during Mojang outages)
+  fallback: kick
+  kick-message: "<red>Mojang authentication servers are currently down. Please try again later."
+
+# Automatically bypass passwords/limbo for Floodgate Bedrock players
+floodgate-auto-bypass: true
+
+cracked-players:
+  # Allow offline clients using a Mojang-taken username to register/login with a password
+  allow-premium-usernames: true
+  # Disabled by default for performance; use SkinsRestorer if you want cracked skins
+  fetch-premium-skins: false
+
+# Automatically syncs offline <-> online playerdata, advancements, stats, EssentialsX & LuckPerms
+data-migration:
   enabled: true
-  # Verification style: 'gui' (click an item in a chest) or 'chat' (type a code in chat)
-  mode: gui
+  essentials: true
+  luckperms: true
+  force-offline-uuid: false
 ```
 
 ---
 
-## Account Limits & Lockouts (`config.yml`)
+## Key Settings (`config.yml`)
 
-Prevent players from creating too many accounts or trying to guess passwords:
-
+### Hashing, Passwords & Security
 ```yaml
+password:
+  minimum-length: 8
+  maximum-length: 64
+  require-number: true
+  require-uppercase: true
+  require-lowercase: true
+  require-symbol: false
+  disallow-username: true
+
+brute-force:
+  enabled: true
+  max-attempts: 5
+  cooldown-minutes: 10
+  ip-lock-enabled: true
+  admin-notifications: true
+
 security:
-  # Maximum number of accounts that can register from the same internet connection
+  # Options: 'sha256', 'argon2', 'bcrypt'
+  algorithm: sha256
   max-accounts-per-ip: 2
-  
-  # Protect against password guessing
-  brute-force:
-    # How many wrong password tries before an account is locked
-    max-attempts: 5
-    # How many minutes the account stays locked
-    lockout-duration-minutes: 15
+  prevent-duplicate-login: true
+  allow-same-ip-reconnect: true
+  combat-logout-cooldown: 10
 ```
 
----
-
-## Login & Register Timers (`config.yml`)
-
-Give players enough time to type their password before they are disconnected:
-
+### Login Timers, Captcha & 2FA
 ```yaml
-restrictions:
-  # Seconds a registered player has to log in
-  login-timeout: 30
-  
-  # Seconds a new player has to create their password
-  register-timeout: 60
-  
-  # Keep player inventories hidden until they log in
-  hide-inventory: true
+login-timeout: 60
+register-timeout: 120
+
+countdown:
+  enabled: true
+  mode: "bossbar" # 'bossbar' or 'actionbar'
+  color: "YELLOW"
+
+captcha:
+  enabled: false
+  mode: chat # 'chat' or 'gui'
+
+two-factor:
+  # Global toggle for Google Authenticator / TOTP 2FA
+  enabled: true
 ```
 
----
+### Native Dialog UI (`1.21.6+`)
+```yaml
+dialog:
+  enabled: false
+  can-close-with-escape: false
+  show-cancel-button: false
+  show-disconnect-button: true
+  suppress-chat-reminders: true
+  input-width: 200
+```
 
-## Email Password Recovery (`config.yml`)
-
-Allow players to link their email address so they can reset their password if they ever forget it:
-
+### Email Recovery & Discord Webhooks
 ```yaml
 email:
-  # Turn email recovery on or off
   enabled: false
-  
-  # Email sending settings (SMTP)
-  host: smtp.gmail.com
+  host: "smtp.gmail.com"
   port: 587
-  username: your-email@gmail.com
-  password: your-app-password
-  from-address: no-reply@yourserver.com
-  ssl-enabled: false
-  starttls-enabled: true
+  username: "your-email@gmail.com"
+  password: "your-app-password"
+  ssl: false
+  from-name: "peyajAuth Verification"
+
+webhook:
+  enabled: false
+  url: ""
+  bot-name: "peyajAuth"
+  mask-ips: false
+  events:
+    register: true
+    login-success: false
+    login-failed: true
+    lockout: true
+    password-change: true
+    two-factor: true
+    admin-actions: true
 ```
+
+---
+
+## PlaceholderAPI (Paper)
+
+When PlaceholderAPI is installed, peyajAuth registers the following placeholders automatically:
+
+| Placeholder | Output |
+| :--- | :--- |
+| `%peyajauth_authenticated%` | `yes` or `no` |
+| `%peyajauth_registered%` | `yes` or `no` |
+| `%peyajauth_premium%` | `yes` or `no` |
+| `%peyajauth_lastlogin%` | Formatted timestamp (`yyyy-MM-dd HH:mm:ss`) or `Never` |
+| `%peyajauth_firstjoin%` | Formatted timestamp (`yyyy-MM-dd HH:mm:ss`) or `Never` |
+| `%peyajauth_loginattempts%` | Current failed login attempt count |

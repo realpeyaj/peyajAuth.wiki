@@ -1,102 +1,52 @@
 # Commands & Permissions
 
-A complete list of all player and admin commands in peyajAuth.
+Complete reference for player and administrative commands on Paper/Folia and Velocity.
 
 ---
 
 ## Player Commands
 
-These commands are available to **all players by default** so they can join and protect their accounts.
+Available to all players by default.
 
-### `/register <password> <confirm>`
-*   **Shortcut**: `/reg`
-*   **What it does**: Creates a new password for your account.
-*   **Permission**: `peyajauth.register` (Default: Everyone)
-
-### `/login <password>`
-*   **Shortcut**: `/l`
-*   **What it does**: Logs into your existing account.
-*   **Permission**: `peyajauth.login` (Default: Everyone)
-
-### `/logout`
-*   **What it does**: Logs you out so someone else cannot use your account.
-*   **Permission**: `peyajauth.logout` (Default: Everyone)
-
-### `/changepassword <oldPassword> <newPassword>`
-*   **Shortcut**: `/cp`, `/passwd`
-*   **What it does**: Updates your account with a new password.
-*   **Permission**: `peyajauth.changepassword` (Default: Everyone)
-
-### `/unregister <password>`
-*   **What it does**: Deletes your own account password if you want to reset your account.
-*   **Permission**: `peyajauth.register` (Default: Everyone)
-
-### `/disconnect`
-*   **What it does**: Disconnects you cleanly from the waiting room or server.
-*   **Permission**: `peyajauth.login` (Default: Everyone)
-
-### `/captcha <code>`
-*   **What it does**: Solves the anti-bot test if chat mode is enabled.
-*   **Permission**: None (Default: Everyone)
-
-### `/email <show|add|change|remove|confirm>`
-*   **What it does**: Link a recovery email to your account so you can reset your password if you forget it.
-*   **Permission**: `peyajauth.login` (Default: Everyone)
-
-### `/2fa <setup|confirm|verify|disable>`
-*   **What it does**: Set up Google Authenticator (two-factor authentication) for extra security on your account.
-*   **Permission**: `peyajauth.login` (Default: Everyone)
+| Command | Aliases | Description | Permission |
+| :--- | :--- | :--- | :--- |
+| `/register <password> <confirm>` | `/reg` | Registers a new offline account password. | `peyajauth.register` |
+| `/login <password>` | `/l` | Logs into an existing account. | `peyajauth.login` |
+| `/logout` | — | Ends your active session and returns you to pre-login restrictions. | `peyajauth.logout` |
+| `/setpassword <password> <confirm>` | `/setpass` | Sets an initial password on an authenticated account without one (allows Premium/Bedrock players to store a password for external web dashboards without losing auto-login). | `peyajauth.setpassword` |
+| `/changepassword <old> <new>` | `/cp`, `/passwd` | Changes your current account password. | `peyajauth.changepassword` |
+| `/unregister [confirm <password\|2fa-code>\|cancel]` | — | Two-step account deletion. Run `/unregister` to start a 60-second pending request, then `/unregister confirm <password\|2fa-code>` to delete or `/unregister cancel` to abort. | `peyajauth.register` |
+| `/disconnect` | — | Disconnects cleanly from the server or auth limbo. | `peyajauth.login` |
+| `/captcha <code>` | — | Solves an active chat captcha challenge. | *(None)* |
+| `/email <show\|add\|change\|remove\|confirm>` | — | Links and verifies a recovery email address. | `peyajauth.login` |
+| `/2fa <setup\|confirm\|verify\|disable>` | — | Configures Google Authenticator / Authy TOTP two-factor authentication. | `peyajauth.login` |
 
 ---
 
 ## Admin Commands
 
-These commands are restricted to **Server Operators (OPs)** or staff with the required permissions.
+Restricted to Server Operators (OPs) or staff with the required permission nodes. Under `peyajauth.admin`, all child permissions below are granted automatically.
 
-### `/auth reload`
-*   **What it does**: Reloads the configuration files and message texts without restarting the server.
-*   **Permission**: `peyajauth.reload` (Default: OP)
+| Command | Description | Permission |
+| :--- | :--- | :--- |
+| `/auth status` | Shows version, mode, database health, Mojang API endpoint status, and active hooks. | `peyajauth.info` / `peyajauth.admin` |
+| `/auth info <player>` | Displays account details (auth mode, IP, first join, last login). | `peyajauth.info` |
+| `/auth alts <player\|ip>` | Lists all accounts associated with a player's IP or a specific IP address. | `peyajauth.info` / `peyajauth.admin` |
+| `/auth history <player> [limit]` | Shows recent authentication events for a player (1–50 entries, default 10). | `peyajauth.info` / `peyajauth.admin` |
+| `/auth force <player>` | Force-authenticates an online player without a password. | `peyajauth.force` |
+| `/auth logout <player>` | Terminates a player's active session and forces re-login (aliases: `forcelogout`, `abortsession`). | `peyajauth.force` / `peyajauth.admin` |
+| `/auth unregister <player>` | Deletes a player's account record from the database. | `peyajauth.unregister` |
+| `/auth changepassword <player> <newPassword>` | Directly resets/sets a player's password (alias: `setpassword`). | `peyajauth.changepassword.admin` / `peyajauth.admin` |
+| `/auth premium <player>` | Switches a player's account mode to premium auto-login. | `peyajauth.force` |
+| `/auth cracked <player>` | Switches a player's account mode to password-based cracked login. | `peyajauth.force` |
+| `/auth 2fa disable <player>` | Disables TOTP 2FA on a player's account (e.g., lost device recovery). | `peyajauth.admin` |
+| `/auth gui` | Opens the in-game Admin GUI *(Paper only)*. | `peyajauth.admin` |
+| `/auth setspawn` | Sets the auth lobby spawn to your current location *(Paper only)*. | `peyajauth.admin` |
+| `/auth spawn` | Teleports you to the configured auth spawn *(Paper only)*. | `peyajauth.admin` |
+| `/auth backup` | Triggers an immediate GZIP backup of the SQLite database. | `peyajauth.admin` |
+| `/auth import <file.db>` | Imports accounts and password hashes from an AuthMe SQLite database (alias: `migrate`). | `peyajauth.migrate` |
+| `/auth clearcache [player]` | Clears cached Mojang lookups and resets endpoint cooldowns. | `peyajauth.reload` / `peyajauth.admin` |
+| `/auth reload` | Reloads all configuration and message files without restarting. | `peyajauth.reload` |
+| `/auth help` | Displays the admin command list in-game. | `peyajauth.admin` |
 
-### `/auth force <player>`
-*   **What it does**: Manually logs a player in or out.
-*   **Permission**: `peyajauth.force` (Default: OP)
-
-### `/auth unregister <player>`
-*   **What it does**: Deletes a player's password and registration so they can re-register.
-*   **Permission**: `peyajauth.unregister` (Default: OP)
-
-### `/auth premium <player>`
-*   **What it does**: Sets a player to automatic paid login (they will not need passwords).
-*   **Permission**: `peyajauth.force` (Default: OP)
-
-### `/auth cracked <player>`
-*   **What it does**: Sets a player to password login.
-*   **Permission**: `peyajauth.force` (Default: OP)
-
-### `/auth info <player>`
-*   **What it does**: Shows helpful details about an account (registration date, IP address, paid status).
-*   **Permission**: `peyajauth.info` (Default: OP)
-
-### `/auth gui`
-*   **What it does**: Opens an easy-to-use in-game menu to manage player accounts.
-*   **Permission**: `peyajauth.admin` (Default: OP)
-
-### `/auth setspawn`
-*   **What it does**: Sets the login waiting point to where you are standing (Paper servers).
-*   **Permission**: `peyajauth.admin` (Default: OP)
-
-### `/auth spawn`
-*   **What it does**: Teleports you directly to the login waiting point (Paper servers).
-*   **Permission**: `peyajauth.admin` (Default: OP)
-
-### `/auth import <file.db>`
-*   **What it does**: Imports player accounts from an existing AuthMe database file.
-*   **Permission**: `peyajauth.migrate` (Default: OP)
-
-### `/auth 2fa disable <player>`
-*   **What it does**: Turns off Google Authenticator for a player if they lost their phone or 2FA app.
-*   **Permission**: `peyajauth.admin` (Default: OP)
-
-### `/auth help`
-*   **What it does**: Displays the full list of admin commands in-game.
-*   **Permission**: `peyajauth.admin` (Default: OP)
+*(On Velocity, `/peyajauth` is also supported alongside `/auth`.)*
